@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Buku;
 use App\Models\Kategori;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -18,6 +19,7 @@ class BukuControllerTest extends TestCase
 
     public function test_index_lists_books_with_their_categories(): void
     {
+        $this->authenticate();
         $kategori = $this->createKategori();
         $kategori->bukus()->create([
             'kode' => 'BK001',
@@ -37,6 +39,7 @@ class BukuControllerTest extends TestCase
 
     public function test_create_form_contains_csrf_token_and_categories(): void
     {
+        $this->authenticate();
         $this->createKategori();
 
         $this->get(route('buku.create'))
@@ -48,6 +51,7 @@ class BukuControllerTest extends TestCase
 
     public function test_store_creates_a_book_and_redirects_to_index(): void
     {
+        $this->authenticate();
         $kategori = $this->createKategori();
 
         $this->post(route('buku.store'), [
@@ -67,6 +71,7 @@ class BukuControllerTest extends TestCase
 
     public function test_store_requires_all_fields_and_an_existing_category(): void
     {
+        $this->authenticate();
         $this->post(route('buku.store'), [
             'kode' => '',
             'judul' => '',
@@ -78,6 +83,7 @@ class BukuControllerTest extends TestCase
 
     public function test_store_rejects_duplicate_book_codes(): void
     {
+        $this->authenticate();
         $kategori = $this->createKategori();
         $this->createBuku($kategori);
 
@@ -92,6 +98,7 @@ class BukuControllerTest extends TestCase
 
     public function test_store_rejects_values_over_column_limits(): void
     {
+        $this->authenticate();
         $kategori = $this->createKategori();
 
         $this->post(route('buku.store'), [
@@ -105,6 +112,7 @@ class BukuControllerTest extends TestCase
 
     public function test_edit_form_contains_csrf_token_and_put_override(): void
     {
+        $this->authenticate();
         $buku = $this->createBuku($this->createKategori());
 
         $this->get(route('buku.edit', $buku))
@@ -115,6 +123,7 @@ class BukuControllerTest extends TestCase
 
     public function test_update_accepts_the_current_code_and_updates_book_details(): void
     {
+        $this->authenticate();
         $kategoriAwal = $this->createKategori();
         $kategoriBaru = $this->createKategori('Basis Data');
         $buku = $this->createBuku($kategoriAwal);
@@ -137,6 +146,7 @@ class BukuControllerTest extends TestCase
 
     public function test_update_rejects_a_code_used_by_another_book(): void
     {
+        $this->authenticate();
         $kategori = $this->createKategori();
         $this->createBuku($kategori, 'BK001');
         $buku = $this->createBuku($kategori, 'BK002', 'Laravel Dasar');
@@ -155,6 +165,7 @@ class BukuControllerTest extends TestCase
 
     public function test_destroy_removes_a_book(): void
     {
+        $this->authenticate();
         $buku = $this->createBuku($this->createKategori());
 
         $this->delete(route('buku.destroy', $buku))
@@ -185,6 +196,11 @@ class BukuControllerTest extends TestCase
     private function createKategori(string $nama = 'Pemrograman'): Kategori
     {
         return Kategori::create(['nama' => $nama]);
+    }
+
+    private function authenticate(): void
+    {
+        $this->actingAs(User::factory()->create());
     }
 
     private function createBuku(
