@@ -188,6 +188,18 @@ class BukuControllerTest extends TestCase
         ]);
     }
 
+    public function test_index_escapes_html_tags_in_book_titles(): void
+    {
+        $this->authenticate();
+        $kategori = $this->createKategori();
+        $this->createBuku($kategori, 'BK003', '<b>Uji</b>');
+
+        $this->get(route('buku.index'))
+            ->assertOk()
+            ->assertSee('&lt;b&gt;Uji&lt;/b&gt;', false)
+            ->assertDontSee('<b>Uji</b>', false);
+    }
+
     public function test_book_detail_route_is_not_available(): void
     {
         $this->get('/buku/1')->assertMethodNotAllowed();
@@ -200,7 +212,7 @@ class BukuControllerTest extends TestCase
 
     private function authenticate(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->admin()->create());
     }
 
     private function createBuku(

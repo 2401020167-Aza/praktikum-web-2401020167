@@ -91,7 +91,7 @@ class LoginControllerTest extends TestCase
 
     public function test_authenticated_user_sees_books_and_a_csrf_protected_logout_form(): void
     {
-        $user = User::factory()->create(['name' => 'Mahasiswa Praktikum']);
+        $user = User::factory()->admin()->create(['name' => 'Mahasiswa Praktikum']);
         $kategori = Kategori::create(['nama' => 'Pemrograman']);
         $kategori->bukus()->create([
             'kode' => 'BK001',
@@ -100,7 +100,7 @@ class LoginControllerTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('buku.index'))
-            ->assertSee('Mahasiswa Praktikum')
+            ->assertSee('Mahasiswa Praktikum (admin)')
             ->assertSee('BK001')
             ->assertSee('name="_token"', false)
             ->assertSee('action="'.route('logout').'"', false)
